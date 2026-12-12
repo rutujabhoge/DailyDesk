@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<section class="welcome"><div><h2>Good to see you, {{ current_user.name.split(' ')[0] }}! ✨</h2><p>Make today count. Here's your day at a glance.</p></div><div class="welcome-art">☀️</div></section>
+<div class="stats">
+ <div class="stat-card"><div class="stat-top">Pending tasks <span class="stat-icon ic-purple">✓</span></div><div class="stat-number">{{ task_count }}</div><div class="stat-foot">Things left to get done</div></div>
+ <div class="stat-card"><div class="stat-top">Monthly expenses <span class="stat-icon ic-orange">₹</span></div><div class="stat-number" style="font-size:21px">{{ total|money }}</div><div class="stat-foot">Spent this month</div></div>
+ <div class="stat-card"><div class="stat-top">Grocery items <span class="stat-icon ic-green">▤</span></div><div class="stat-number">{{ grocery_count }}</div><div class="stat-foot">Still on your shopping list</div></div>
+ <div class="stat-card"><div class="stat-top">Personal notes <span class="stat-icon ic-pink">✎</span></div><div class="stat-number">{{ note_count }}</div><div class="stat-foot">Ideas saved for later</div></div>
+</div>
+<div class="dashboard-grid"><div>
+ <section class="panel"><div class="panel-head"><h3>My tasks</h3><a class="subtle-link" href="{{ url_for('tasks') }}">View all →</a></div>
+ {% for item in tasks %}<div class="task-row"><span class="task-check {% if item.completed %}done{% endif %}">{% if item.completed %}✓{% endif %}</span><span class="task-name {% if item.completed %}completed-text{% endif %}">{{ item.title }}</span><span class="priority {{ item.priority }}">{{ item.priority }}</span></div>{% else %}<div class="empty">No tasks yet. Add your first task to get started.</div>{% endfor %}
+ </section>
+ <section class="panel"><div class="panel-head"><h3>Spending overview</h3><a class="subtle-link" href="{{ url_for('expenses') }}">Manage expenses →</a></div><div class="chart-wrap"><canvas id="expenseChart"></canvas></div>{% if not chart_values %}<div class="empty">Your expense chart will appear after you add expenses.</div>{% endif %}</section>
+ </div><div>
+ <section class="panel"><div class="panel-head"><h3>Upcoming reminders</h3><a class="subtle-link" href="{{ url_for('reminders') }}">View all →</a></div>
+ {% for item in reminders %}<div class="reminder-row"><div class="reminder-date"><strong>{{ item.remind_at.strftime('%d') }}</strong><small>{{ item.remind_at.strftime('%b') }}</small></div><div class="reminder-info"><strong>{{ item.title }}</strong><small>{{ item.remind_at.strftime('%I:%M %p') }}{% if item.details %} · {{ item.details }}{% endif %}</small></div></div>{% else %}<div class="empty">No reminders scheduled.</div>{% endfor %}
+ </section>
+ <section class="panel"><div class="panel-head"><h3>Quick actions</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a class="btn btn-light" href="{{ url_for('tasks') }}">＋ Add task</a><a class="btn btn-light" href="{{ url_for('reminders') }}">＋ Reminder</a><a class="btn btn-light" href="{{ url_for('expenses') }}">＋ Expense</a><a class="btn btn-light" href="{{ url_for('notes') }}">＋ Note</a></div></section>
+ </div></div>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script>
+const labels={{ chart_labels|tojson }}, values={{ chart_values|tojson }};
+const canvas=document.getElementById('expenseChart');
+if(canvas && values.length){new Chart(canvas,{type:'doughnut',data:{labels,datasets:[{data:values,backgroundColor:['#7065e8','#20a779','#ef9b48','#df626e','#57a6d9','#9b82c4'],borderWidth:0,hoverOffset:5}]},options:{maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:7,font:{size:10},padding:13}},tooltip:{callbacks:{label:c=>' ₹'+c.raw.toLocaleString('en-IN')}}}}});}
+</script>{% endblock %}

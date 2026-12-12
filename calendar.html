@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Calendar{% endblock %}{% block heading %}Calendar{% endblock %}
+{% block content %}<div class="content-head"><div><h2 class="section-heading">Your deadlines and reminders</h2><p>Upcoming dates from your tasks and reminders, grouped by day.</p></div></div><div class="content-card"><div id="calendar" class="calendar-grid"></div><div style="display:flex;gap:15px;margin-top:17px;color:#85899d;font-size:11px"><span>🟣 Task deadline</span><span>🔔 Reminder</span></div></div>{% endblock %}
+{% block scripts %}<script>
+const events={{ events|tojson }}; const root=document.getElementById('calendar'); const now=new Date(); const year=now.getFullYear(),month=now.getMonth(); const first=new Date(year,month,1).getDay(); const days=new Date(year,month+1,0).getDate();
+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>{const e=document.createElement('div');e.style.cssText='color:#999;text-align:center;font-size:10px;font-weight:700;padding:5px';e.textContent=d;root.appendChild(e)});
+for(let i=0;i<first;i++){const e=document.createElement('div');root.appendChild(e)}
+for(let day=1;day<=days;day++){const cell=document.createElement('div');cell.className='calendar-day'+(day===now.getDate()?' today':'');const strong=document.createElement('strong');strong.textContent=day;cell.appendChild(strong);const key=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;events.filter(x=>x.date===key).forEach(x=>{const chip=document.createElement('div');chip.className='event-chip';chip.textContent=(x.kind==='Task'?'✓ ':'◷ ')+x.title;cell.appendChild(chip)});root.appendChild(cell)}
+</script>{% endblock %}

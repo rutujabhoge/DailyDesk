@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DailyDesk{% endblock %} | DailyDesk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">✦</span> DailyDesk</a>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span> Dashboard</a>
+    <a class="nav-link {% if request.endpoint=='tasks' %}active{% endif %}" href="{{ url_for('tasks') }}"><span class="nav-icon">✓</span> My Tasks</a>
+    <a class="nav-link {% if request.endpoint=='reminders' %}active{% endif %}" href="{{ url_for('reminders') }}"><span class="nav-icon">◷</span> Reminders</a>
+    <a class="nav-link {% if request.endpoint=='calendar' %}active{% endif %}" href="{{ url_for('calendar') }}"><span class="nav-icon">▦</span> Calendar</a>
+    <div class="nav-label">PERSONAL</div>
+    <a class="nav-link {% if request.endpoint=='expenses' %}active{% endif %}" href="{{ url_for('expenses') }}"><span class="nav-icon">₹</span> Expenses</a>
+    <a class="nav-link {% if request.endpoint=='groceries' %}active{% endif %}" href="{{ url_for('groceries') }}"><span class="nav-icon">▤</span> Grocery List</a>
+    <a class="nav-link {% if request.endpoint=='notes' %}active{% endif %}" href="{{ url_for('notes') }}"><span class="nav-icon">▧</span> My Notes</a>
+    <div class="sidebar-bottom"><div class="avatar">{{ current_user.name[:1]|upper }}</div><div class="user-meta"><strong>{{ current_user.name }}</strong><small>{{ current_user.email }}</small></div></div>
+    <a class="nav-link" href="{{ url_for('logout') }}" style="margin-top:12px"><span class="nav-icon">↪</span> Sign out</a>
+  </aside>
+  <main class="main">
+    <div class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" aria-label="Open menu">☰</button><div><div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h1 class="page-title">{% block heading %}Dashboard{% endblock %}</h1></div></div><div class="top-right"><div class="date-pill">◷ &nbsp; {{ today.strftime('%A, %d %B %Y') }}</div></div></div>
+    <div class="flash-wrap">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {% if category=='error' %}error{% endif %}">{{ message }}</div>{% endfor %}{% endwith %}</div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {% if category=='error' %}error{% endif %}" style="position:fixed;top:15px;right:15px;z-index:20">{{ message }}</div>{% endfor %}{% endwith %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>
